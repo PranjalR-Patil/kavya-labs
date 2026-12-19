@@ -140,6 +140,14 @@ Authentication is isolated from the public landing page under `src/auth.js`, `sr
 
 ---
 
+## Architectural Rationale
+
+- **Choice of Next.js (App Router) over standalone React:** Next.js builds on React and Tailwind CSS while adding server-side rendering (faster initial paint and stronger SEO for the public landing page), file-based routing, and colocated Node.js API Route Handlers suitable for single-project Vercel deployment. Adopting Next.js early avoids a structural migration when adding authentication and dashboard routes in Weeks 2 and 3. *(In a team environment, this framework choice is intended to be confirmed with the founder/technical lead prior to kickoff.)*
+- **Early Scaffolding for Weeks 2 and 3:** MongoDB Atlas persistence (`src/lib/mongodb.js`, `src/lib/inquiries.js`), basic API abuse protections (`src/lib/rateLimit.js`), and the isolated Auth.js v5 configuration (`src/auth.js`, `/sign-in`) were intentionally laid out in Week 1 to support genuine inquiry storage and to establish clean module boundaries without expanding the public Week 1 landing-page experience. The full OAuth session flow, user dashboard, and analytics remain explicitly deferred to Weeks 2 and 3.
+- **Immediate Server Rendering:** `Hero`, `Features`, `Solutions`, `Pricing`, `Testimonials`, and `Footer` are implemented as React Server Components and include explicit semantic landmarks (`id`, `aria-label`, `role="contentinfo"`, and `data-section` attributes) so primary content and CTAs render immediately in the initial HTML payload without JavaScript delays.
+
+---
+
 ## Roadmap
 
 - **Week 1 (Completed):** Public landing page, responsive UI, validated inquiry form, MongoDB Atlas persistence layer, Auth.js v5 foundation, and deployment readiness.

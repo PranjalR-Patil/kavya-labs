@@ -14,6 +14,8 @@ export default function Hero() {
   return (
     <section
       id="home"
+      aria-label="Hero"
+      data-section="hero"
       className="relative overflow-hidden bg-[#0b1220] text-white"
     >
       {/* Subtle grid and ambient emerald/navy radial highlights */}
@@ -27,7 +29,7 @@ export default function Hero() {
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 sm:pb-24 sm:pt-20 lg:px-8 lg:pb-28 lg:pt-24">
+      <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:px-8 lg:pb-24 lg:pt-18">
         <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-12">
           {/* Left column: Value proposition */}
           <div className="lg:col-span-6">
@@ -51,15 +53,16 @@ export default function Hero() {
 
             <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
               <Link
+                id="hero-cta"
                 href="/#contact"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-semibold text-[#07111d] shadow-[0_8px_24px_rgba(16,185,129,0.28)] transition-all hover:bg-emerald-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1220]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-400 px-7 py-4 text-base font-bold text-[#051018] shadow-[0_10px_28px_rgba(52,211,153,0.35)] ring-2 ring-emerald-300/40 transition-all hover:bg-emerald-300 hover:shadow-[0_12px_32px_rgba(52,211,153,0.45)] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1220]"
               >
-                Get Started
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                Get Started Free
+                <ArrowRight className="h-4.5 w-4.5" aria-hidden="true" />
               </Link>
               <Link
                 href="/#features"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-slate-500 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1220]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-600 bg-white/10 px-6 py-4 text-sm font-semibold text-white transition-colors hover:border-slate-400 hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1220]"
               >
                 Explore Solutions
                 <ArrowDownRight className="h-4 w-4 text-emerald-300" aria-hidden="true" />

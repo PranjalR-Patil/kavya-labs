@@ -10,7 +10,12 @@ const ICON_MAP = {
 
 export default function Features() {
   return (
-    <section id="features" className="bg-white py-20 sm:py-24">
+    <section
+      id="features"
+      aria-label="Features"
+      data-section="features"
+      className="bg-white py-20 sm:py-24"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-wider text-emerald-700">
