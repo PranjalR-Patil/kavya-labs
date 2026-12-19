@@ -1,116 +1,95 @@
-# Kavya Labs — Week 1 Landing Page (ANDP Simulator Level 01)
+# Kavya Labs — Web Platform (Week 1 Milestone)
 
-A production-ready Next.js (App Router, JavaScript) landing page for **Kavya Labs**, a fictional Bengaluru-based AI startup founded by Rohan Mehta. Built for Week 1 with clean foundations prepared for **Week 2 (Google OAuth via Auth.js v5)** and **Week 3 (Admin Dashboard & Analytics)**.
+## Overview
 
-## Tech Stack
+This repository contains the Week 1 web application for **Kavya Labs**, a Bengaluru-based artificial intelligence startup concept developed under the ANDP Simulator (Level 01). Founded by Rohan Mehta, Kavya Labs focuses on helping organizations automate repetitive workflows, derive structured insights from operational data, and improve team efficiency through practical AI software.
 
-- **Frontend:** Next.js 16 (App Router, JavaScript `.js`/`.jsx`), React 19, Tailwind CSS v4, Lucide Icons
-- **Backend:** Next.js Route Handlers (Node.js runtime)
-- **Database:** MongoDB Atlas (native `mongodb` driver with connection reuse)
-- **Validation:** Zod (shared client & server schema)
-- **Authentication Foundation:** Auth.js v5 (`next-auth@5.0.0-beta.32`) with Google OAuth provider
-- **Deployment:** Vercel
+The application delivers a production-ready public landing page, a validated inquiry-capture backend backed by MongoDB Atlas, and a clean authentication foundation prepared for Google OAuth in Week 2 and administrative analytics in Week 3.
 
 ---
 
-## Project Structure
+## Technology Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| Framework | Next.js 16 (App Router, JavaScript `.js` / `.jsx`) |
+| User Interface | React 19, Tailwind CSS v4, Lucide Icons |
+| Backend Runtime | Next.js Route Handlers (Node.js) |
+| Database | MongoDB Atlas via the native `mongodb` driver |
+| Validation | Zod (shared client and server schema) |
+| Authentication Foundation | Auth.js v5 (`next-auth@5.0.0-beta.32`, Google OAuth provider) |
+| Deployment Target | Vercel |
+
+---
+
+## Application Architecture
+
+The codebase is organized by responsibility to maintain a clear separation between public presentation components, server-side data access, input validation, and authentication configuration.
 
 ```text
 src/
-├── auth.js                         # Auth.js v5 configuration (Google OAuth foundation)
+├── auth.js                              # Auth.js v5 configuration (Google OAuth foundation)
 ├── lib/
-│   ├── mongodb.js                  # Reusable MongoDB Atlas connection helper
-│   ├── inquiries.js                # Repository for the `inquiries` collection
-│   ├── validation.js               # Shared Zod schema & normalization helpers
-│   ├── rateLimit.js                # In-memory sliding-window rate limiter
-│   └── siteConfig.js               # Centralized brand, nav, features, solutions, pricing
+│   ├── mongodb.js                       # Reusable MongoDB Atlas connection manager
+│   ├── inquiries.js                     # Persistence layer for the `inquiries` collection
+│   ├── validation.js                    # Shared Zod validation and normalization logic
+│   ├── rateLimit.js                     # Sliding-window rate limiter for public endpoints
+│   └── siteConfig.js                    # Centralized brand, navigation, and content configuration
 ├── components/
-│   ├── BrandMark.jsx               # SVG logo mark + wordmark
-│   ├── Navbar.jsx                  # Responsive header + accessible mobile menu
-│   ├── Hero.jsx                    # Value proposition + illustrative workspace preview
-│   ├── Features.jsx                # 4-card core feature showcase
-│   ├── Solutions.jsx               # 3-card problem/benefit solutions
-│   ├── Pricing.jsx                 # 3 illustrative INR access tiers
-│   ├── Testimonials.jsx            # Clearly labeled illustrative sample scenarios
-│   ├── ContactForm.jsx             # Accessible lead capture form with inline validation
-│   └── Footer.jsx                  # Complete footer with Bengaluru placeholder info
+│   ├── BrandMark.jsx                    # Geometric SVG emblem and wordmark
+│   ├── Navbar.jsx                       # Responsive navigation bar and accessible mobile menu
+│   ├── Hero.jsx                         # Primary value proposition and workspace preview
+│   ├── Features.jsx                     # Core platform capabilities showcase
+│   ├── Solutions.jsx                    # Practical business solutions (challenge and benefit)
+│   ├── Pricing.jsx                      # Illustrative INR access tiers
+│   ├── Testimonials.jsx                 # Clearly labeled sample scenarios
+│   ├── ContactForm.jsx                  # Accessible lead-capture form with inline validation
+│   └── Footer.jsx                       # Navigation, solutions, placeholder contact, and legal links
 └── app/
-    ├── layout.js                   # Fonts, SEO metadata, Open Graph, skip link
-    ├── globals.css                 # Tailwind v4 tokens & reduced-motion support
-    ├── icon.svg                    # Brand favicon
-    ├── robots.js                   # Dynamic robots.txt
-    ├── sitemap.js                  # Dynamic sitemap.xml
-    ├── page.js                     # Public landing page (Server Component)
-    ├── sign-in/page.js             # Week 2 Auth.js v5 entry point
-    ├── privacy/page.js             # Placeholder Privacy Policy
-    ├── terms/page.js               # Placeholder Terms of Service
+    ├── layout.js                        # Root typography, SEO metadata, Open Graph, and skip link
+    ├── globals.css                      # Design tokens and reduced-motion styles
+    ├── icon.svg                         # Application favicon
+    ├── robots.js                        # Dynamic crawler configuration
+    ├── sitemap.js                       # Dynamic XML sitemap
+    ├── page.js                          # Public landing page (Server Component)
+    ├── sign-in/page.js                  # Dedicated authentication entry route (Week 2)
+    ├── privacy/page.js                  # Placeholder Privacy Policy
+    ├── terms/page.js                    # Placeholder Terms of Service
     └── api/
-        ├── auth/[...nextauth]/route.js  # Auth.js v5 route handler
-        ├── health/route.js              # Health & connectivity check
-        └── inquiries/route.js           # POST lead inquiry handler
+        ├── auth/[...nextauth]/route.js  # Auth.js v5 route handlers
+        ├── health/route.js              # Service and dependency status endpoint
+        └── inquiries/route.js           # Inquiry validation and persistence endpoint
 ```
 
 ---
 
-## Local Setup
+## Functional Scope (Week 1)
 
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+### Public Landing Page
+- **Navigation & Hero:** Responsive navigation with smooth section scrolling, a dedicated sign-in entry point, keyboard-accessible mobile drawer, and an illustrative product workspace preview.
+- **Capabilities & Solutions:** Structured overview of core AI capabilities (workflow automation, intelligent data insights, AI-powered assistance, and scalable integrations) alongside three operational use cases framed around challenges and expected benefits.
+- **Illustrative Pricing & Scenarios:** Three access tiers presented in INR (`Starter`, `Growth`, and `Enterprise`) without billing or payment processing, and sample scenario cards explicitly marked as illustrative content.
+- **Legal & SEO Foundations:** Semantic HTML structure, Open Graph metadata, Twitter card metadata, dynamic `robots.txt` and `sitemap.xml`, accessible focus indicators, and placeholder Privacy Policy and Terms of Service routes.
 
-2. **Create `.env.local` from `.env.example`:**
-   ```bash
-   cp .env.example .env.local
-   ```
-
-3. **Populate your environment variables in `.env.local`** (never commit this file):
-   ```env
-   NEXT_PUBLIC_APP_URL=http://localhost:3000
-   MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/?retryWrites=true&w=majority
-   MONGODB_DB_NAME=kavya_labs
-   AUTH_SECRET=<generated-secret>
-   AUTH_GOOGLE_ID=<your-google-client-id>
-   AUTH_GOOGLE_SECRET=<your-google-client-secret>
-   ```
-
-   To generate a strong `AUTH_SECRET`:
-   ```bash
-   openssl rand -base64 32
-   ```
-
-4. **Run the development server:**
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000).
-
-5. **Lint and build for production:**
-   ```bash
-   npm run lint
-   npm run build
-   npm run start
-   ```
+### Lead Capture & API Layer
+- **`POST /api/inquiries`** validates and normalizes incoming submissions using a shared Zod schema before persisting records to MongoDB Atlas.
+- **Resilience & Abuse Controls:** Includes a 16 KB payload limit, content-type verification, a hidden honeypot field, sliding-window rate limiting (5 requests per 10 minutes per IP within each runtime instance), duplicate-submission prevention on the client, and structured error responses (`400`, `413`, `415`, `429`, `500`, `503`) that do not expose secrets or stack traces.
+- **`GET /api/health`** reports application availability along with non-sensitive configuration status for MongoDB Atlas and Google OAuth.
 
 ---
 
-## MongoDB Atlas Setup & Document Structure
+## Data Model
 
-1. Sign in to [MongoDB Atlas](https://cloud.mongodb.com/) and create or select a cluster.
-2. Under **Database Access**, create a database user with `readWrite` permission on the `kavya_labs` database.
-3. Under **Network Access**, allow your development IP (and `0.0.0.0/0` for Vercel serverless deployments, or use Atlas Private Endpoint / static egress if your plan supports it).
-4. Copy the Node.js SRV connection string into `MONGODB_URI` in `.env.local` and Vercel.
-
-### `inquiries` Collection Schema
+Submitted inquiries are persisted in the `inquiries` collection within the configured database (default: `kavya_labs`).
 
 ```json
 {
   "_id": "ObjectId",
-  "fullName": "Aarav Sharma",
-  "email": "aarav@company.com",
-  "company": "Acme Operations Pvt. Ltd.",
-  "inquiryType": "workflow_automation",
-  "message": "Looking to automate weekly operations reporting.",
+  "fullName": "string",
+  "email": "string (lowercased)",
+  "company": "string",
+  "inquiryType": "workflow_automation | data_insights | ai_assistance | integrations | general",
+  "message": "string",
   "source": "landing_page",
   "status": "new",
   "createdAt": "ISODate",
@@ -118,83 +97,51 @@ src/
 }
 ```
 
-Valid `inquiryType` values:
-- `workflow_automation`
-- `data_insights`
-- `ai_assistance`
-- `integrations`
-- `general`
-
-Indexes created automatically on first insert (non-fatal if restricted):
+Recommended indexes maintained on insertion where database privileges permit:
 - `{ createdAt: -1 }`
 - `{ email: 1, createdAt: -1 }`
 - `{ status: 1, createdAt: -1 }`
 
-### Health Check
+---
 
-Visit `GET /api/health` to verify:
-- MongoDB connectivity (`connected` / `not_configured` / `unreachable`)
-- Whether Google OAuth environment variables are configured (`true` / `false`)
+## Environment Configuration
 
-No secrets or connection strings are ever returned.
+Runtime configuration is supplied exclusively through environment variables. Reference placeholders are documented in `.env.example`, while local secrets remain excluded from version control via `.gitignore`.
+
+| Variable | Purpose |
+| :--- | :--- |
+| `NEXT_PUBLIC_APP_URL` | Canonical application origin used for metadata, `robots.txt`, and `sitemap.xml`. |
+| `MONGODB_URI` | MongoDB Atlas SRV connection string for server-side persistence. |
+| `MONGODB_DB_NAME` | Optional database name override (defaults to `kavya_labs`). |
+| `AUTH_SECRET` | Cryptographic secret used by Auth.js v5 session signing. |
+| `AUTH_GOOGLE_ID` | Google OAuth 2.0 Client ID (Week 2 integration). |
+| `AUTH_GOOGLE_SECRET` | Google OAuth 2.0 Client Secret (Week 2 integration). |
 
 ---
 
-## Google OAuth Configuration Guide (Auth.js v5)
+## Authentication Architecture (Week 2 Preparation)
 
-Because this project uses **Auth.js v5 (`next-auth@5.0.0-beta.32`)**, the callback route is:
+Authentication is isolated from the public landing page under `src/auth.js`, `src/app/api/auth/[...nextauth]/route.js`, and `src/app/sign-in/page.js`.
 
-```text
-/api/auth/callback/google
-```
-
-Follow these steps to enable Google sign-in for Week 2:
-
-1. Open [Google Cloud Console](https://console.cloud.google.com/).
-2. Create a new project (e.g., `Kavya Labs`) or select an existing project.
-3. Navigate to **APIs & Services → OAuth consent screen**:
-   - Choose **External** (or Internal for Google Workspace).
-   - Fill in App name (`Kavya Labs`), User support email, and Developer contact email.
-   - Add your Google account under **Test users** while the app is in Testing mode.
-4. Navigate to **APIs & Services → Credentials → Create Credentials → OAuth client ID**.
-5. Select **Web application** and give it a name (e.g., `Kavya Labs Web`).
-6. Under **Authorized JavaScript origins**, add:
-   - Local development: `http://localhost:3000`
-   - Production (after deploying): `https://<your-actual-vercel-domain>`
-7. Under **Authorized redirect URIs**, add:
-   - Local development: `http://localhost:3000/api/auth/callback/google`
-   - Production (after deploying): `https://<your-actual-vercel-domain>/api/auth/callback/google`
-8. Copy the generated **Client ID** and **Client Secret**.
-9. Add them to `.env.local` (never commit them):
-   - `AUTH_GOOGLE_ID=<Client ID>`
-   - `AUTH_GOOGLE_SECRET=<Client Secret>`
-   - `AUTH_SECRET=<random 32-byte base64 secret>`
-10. Add the same environment variables in **Vercel → Project Settings → Environment Variables** for Production (and Preview/Development if needed).
-11. After deploying to Vercel, update Google Cloud Console's **Authorized JavaScript origins** and **Authorized redirect URIs** with your real deployed domain.
-12. Test locally at `http://localhost:3000/sign-in` and on your production domain at `/sign-in`.
+- Uses **Auth.js v5** with JWT session strategy and the **Google OAuth** provider.
+- The OAuth callback endpoint follows the Auth.js v5 convention: `/api/auth/callback/google`.
+- Authorized JavaScript origins and redirect URIs in Google Cloud Console correspond to the local development origin (`http://localhost:3000`) and the deployed production HTTPS domain.
+- When Google OAuth environment variables are absent, the `/sign-in` route clearly reflects the unconfigured state rather than simulating authentication.
+- The public landing page and inquiry form remain accessible without authentication.
 
 ---
 
-## Deploying to Vercel
+## Deployment & Operational Notes
 
-1. Push this repository to GitHub (confirm `.env.local` is ignored by Git).
-2. Import the repository into [Vercel](https://vercel.com/).
-3. Keep the default **Next.js** framework preset.
-4. Configure Environment Variables in **Project Settings → Environment Variables**:
-   - `NEXT_PUBLIC_APP_URL` — your real deployed HTTPS URL (no trailing slash)
-   - `MONGODB_URI` — your MongoDB Atlas SRV connection string
-   - `MONGODB_DB_NAME` — `kavya_labs` (optional override)
-   - `AUTH_SECRET` — strong random secret for Auth.js v5
-   - `AUTH_GOOGLE_ID` — Google OAuth Client ID (when ready for Week 2)
-   - `AUTH_GOOGLE_SECRET` — Google OAuth Client Secret (when ready for Week 2)
-5. Deploy. Vercel builds and serves both the landing page and Next.js Route Handlers (`/api/inquiries`, `/api/health`, `/api/auth/[...nextauth]`) together.
-6. Verify `/api/health` and submit a test inquiry on the live site to confirm MongoDB Atlas persistence.
+- **Hosting Model:** The frontend and Node.js Route Handlers deploy together as a unified Next.js application on Vercel, eliminating the need for a separate Express server.
+- **Connection Reuse:** `src/lib/mongodb.js` caches the `MongoClient` promise across requests and development hot reloads to minimize connection overhead in serverless environments.
+- **Rate Limiting Consideration:** The built-in rate limiter operates in memory per warm serverless instance. For strict globally synchronized throttling at high scale, it may be extended with Redis (e.g., Upstash) or edge-level firewall rules.
+- **Scope Disclaimer:** Pricing tiers, dashboard visuals, sample scenario quotes, and Bengaluru contact details are illustrative placeholders created for evaluation purposes. No payment gateway, subscription checkout, or live user dashboard is included in Week 1.
 
 ---
 
-## Notes on Scope (Week 1)
+## Roadmap
 
-- **Pricing & Testimonials:** Clearly labeled as illustrative placeholders; no Stripe/billing integration is included.
-- **Abuse Protection:** `/api/inquiries` uses Zod validation, a 16 KB body limit, a hidden honeypot field, and a lightweight per-instance sliding-window rate limiter (5 requests per 10 minutes per IP).
-- **Rate Limiting Caveat:** In serverless environments, in-memory rate limiting is per warm instance. For strict global limits at scale, pair it with Upstash Redis or Vercel Firewall rules.
-- **Security:** `.env.local` is excluded via `.gitignore`; no secrets are hardcoded or exposed to client components.
+- **Week 1 (Completed):** Public landing page, responsive UI, validated inquiry form, MongoDB Atlas persistence layer, Auth.js v5 foundation, and deployment readiness.
+- **Week 2 (Planned):** Complete Google OAuth sign-in experience, session-aware navigation, and protected user routes.
+- **Week 3 (Planned):** Administrative dashboard for inquiry management, user oversight, and analytics.
