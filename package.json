@@ -1,0 +1,27 @@
+{
+  "name": "kavya-labs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kavya Labs Week 1 Landing Page — Practical AI workflows, insights, and automation (ANDP Simulator Level 01).",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "lucide-react": "^1.94.0",
+    "mongodb": "^7.10.1",
+    "next": "16.5.3",
+    "next-auth": "5.0.0-beta.32",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "eslint": "^9",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "^4.3.5"
+  }
+}
