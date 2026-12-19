@@ -7,7 +7,7 @@ This repository contains the **Week 1**, **Week 2**, and **Week 3** web applicat
 The application delivers:
 - **Week 1:** Production-ready public landing page and validated inquiry-capture backend backed by MongoDB Atlas.
 - **Week 2:** Google OAuth user authentication via Auth.js v5 with MongoDB user persistence and protected `/workspace` & `/api/user` routes.
-- **Week 3:** Role-based **Admin Console** (`/admin`) featuring User Management (`/admin/users`), Lead Inquiries (`/admin/inquiries`), Analytics & CSV Reports (`/admin/analytics` via Recharts), Audit Logs (`/admin/audit-logs`), and Administrative Settings (`/admin/settings`).
+- **Week 3:** Role-based **Admin Console** (`/admin`) featuring User Management (`/admin/users`), Lead Inquiries (`/admin/inquiries`), Analytics & CSV Reports (`/admin/analytics` via Recharts), Audit Logs (`/admin/audit-logs`), Administrative Settings (`/admin/settings`), and **TaskFlow** persistent task management (`/workspace` and `/admin/tasks`, backed by `kavya_labs.tasks` and `/api/tasks`).
 
 ---
 
@@ -38,6 +38,7 @@ src/
 │   ├── roles.js                         # Centralized RBAC roles, statuses, and audit action constants
 │   ├── adminAuth.js                     # Server-side session & DB status/role verification helpers
 │   ├── inquiries.js                     # Persistence & query layer for `inquiries`
+│   ├── tasks.js                         # Persistence & stats layer for `tasks` (TaskFlow)
 │   ├── users.js                         # Persistence, search, & management layer for `users`
 │   ├── events.js                        # Non-sensitive feature usage tracking (`activity_events`)
 │   ├── auditLogs.js                     # Administrative audit trail (`audit_logs`)
@@ -66,6 +67,7 @@ src/
 │   ├── Solutions.jsx                    # Practical business solutions (challenge and benefit)
 │   ├── Pricing.jsx                      # Illustrative INR access tiers
 │   ├── Testimonials.jsx                 # Clearly labeled sample scenarios
+│   ├── TasksManager.jsx                 # TaskFlow UI: stats cards, create, toggle, & delete
 │   ├── ContactForm.jsx                  # Accessible lead-capture form with inline validation
 │   └── Footer.jsx                       # Navigation, solutions, placeholder contact, and legal links
 └── app/
@@ -81,6 +83,7 @@ src/
     │   ├── layout.js                    # Server-protected Admin Console layout
     │   ├── page.js                      # Dashboard overview
     │   ├── users/page.js                # User management (admin only)
+    │   ├── tasks/page.js                # TaskFlow management (all authenticated roles)
     │   ├── inquiries/page.js            # Lead inquiries management (admin & analyst)
     │   ├── analytics/page.js            # Analytics & reports (admin & analyst)
     │   ├── audit-logs/page.js           # Audit logs (admin only)
@@ -91,6 +94,8 @@ src/
         ├── auth/[...nextauth]/route.js  # Auth.js v5 route handlers
         ├── health/route.js              # Service and dependency status endpoint
         ├── inquiries/route.js           # Public inquiry validation and persistence endpoint
+        ├── tasks/route.js               # TaskFlow list & create API
+        ├── tasks/[id]/route.js          # TaskFlow toggle-complete & delete API
         ├── user/route.js                # Protected user profile endpoint
         └── admin/
             ├── overview/route.js        # Dashboard summary & health API
@@ -125,6 +130,7 @@ src/
 - **Lead Inquiries (`/admin/inquiries`):** Searchable and filterable view of landing-page inquiries with full message inspection and status workflow (`new`, `in_review`, `resolved`).
 - **Analytics & Reports (`/admin/analytics`):** Recharts visualizations (user growth & sign-in trends, feature usage, role & status distribution, day-of-week activity), `7D` / `30D` / `90D` date filters, CSV export, and live MongoDB ping health measurements.
 - **Audit Logs & Settings (`/admin/audit-logs`, `/admin/settings`):** Immutable audit trail for administrative actions and configurable defaults (`defaultNewUserRole`, `allowNewGoogleSignUps`, `inquiryCaptureEnabled`).
+- **TaskFlow Task Dashboard (`/workspace`, `/admin/tasks`):** Persistent MongoDB-backed task management (`src/components/TasksManager.jsx`, `src/lib/tasks.js`, `GET/POST /api/tasks`, `PATCH/DELETE /api/tasks/[id]`) featuring live stats cards (Total, Completed, Pending), task creation, completion toggling, priority badges, filter tabs, and deletion.
 
 ---
 
@@ -166,7 +172,8 @@ Authenticated users are persisted in the `users` collection within the same `kav
 }
 ```
 
-Additional collections used by the Admin Console:
+Additional collections used by the Admin Console & TaskFlow:
+- `tasks`: Persistent user and admin tasks (`title`, `description`, `priority`, `completed`, `userId`, `userEmail`, `createdAt`, `updatedAt`).
 - `activity_events`: Non-sensitive feature usage and sign-in timestamps (`eventType`, `feature`, `userId`, `metadata`, `createdAt`).
 - `audit_logs`: Administrative action trail (`action`, `actorId`, `actorEmail`, `targetType`, `targetId`, `targetEmail`, `details`, `createdAt`).
 - `settings`: Global workspace configuration document (`_id: "global"`).
@@ -224,4 +231,4 @@ Authentication is implemented with **Auth.js v5 (`next-auth@5.0.0-beta.32`)** an
 
 - **Week 1 (Completed):** Public landing page, responsive UI, validated inquiry form, MongoDB Atlas persistence layer, and deployment readiness.
 - **Week 2 (Completed):** Google OAuth sign-in via Auth.js v5, MongoDB `users` persistence, session-aware navigation, protected `/workspace` and `/api/user` routes, and sign-out flow.
-- **Week 3 (Completed):** Admin console (`/admin`) with RBAC (`admin`, `analyst`, `viewer`), searchable/filterable user management, lead inquiry management (`/admin/inquiries`), account deactivation, Recharts analytics & CSV export, audit logs, and administrative settings.
+- **Week 3 (Completed):** Admin console (`/admin`) with RBAC (`admin`, `analyst`, `viewer`), searchable/filterable user management, lead inquiry management (`/admin/inquiries`), TaskFlow task dashboard (`/workspace`, `/admin/tasks`, `/api/tasks`), account deactivation, Recharts analytics & CSV export, audit logs, and administrative settings.
