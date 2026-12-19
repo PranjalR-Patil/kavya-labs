@@ -1,5 +1,7 @@
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { SITE_CONFIG } from "@/lib/siteConfig";
+import AuthProvider from "@/components/AuthProvider";
+import { auth } from "@/auth";
 import "./globals.css";
 
 const inter = Inter({
@@ -50,7 +52,14 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  let session = null;
+  try {
+    session = await auth();
+  } catch {
+    session = null;
+  }
+
   return (
     <html lang="en" className={`${inter.variable} ${plusJakarta.variable}`}>
       <body className="min-h-screen bg-white text-[#0b1220] antialiased selection:bg-emerald-100 selection:text-emerald-900">
@@ -60,7 +69,7 @@ export default function RootLayout({ children }) {
         >
           Skip to main content
         </a>
-        {children}
+        <AuthProvider session={session}>{children}</AuthProvider>
       </body>
     </html>
   );

@@ -2,13 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, X, ArrowUpRight, LogIn } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { Menu, X, ArrowUpRight, LogIn, LayoutDashboard } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
+import UserAvatar from "@/components/UserAvatar";
+import SignOutButton from "@/components/SignOutButton";
 import { NAV_LINKS } from "@/lib/siteConfig";
 
 export default function Navbar() {
+  const { data: session, status } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  const isAuthenticated = status === "authenticated" && Boolean(session?.user);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -58,22 +64,56 @@ export default function Navbar() {
           ))}
         </nav>
 
-        {/* Desktop actions */}
-        <div className="hidden md:flex md:items-center md:gap-3">
-          <Link
-            href="/sign-in"
-            className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0b1220] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-          >
-            <LogIn className="h-4 w-4 text-slate-500" aria-hidden="true" />
-            Sign In
-          </Link>
-          <Link
-            href="/#contact"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0b1220] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#16233b] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-          >
-            Get Started
-            <ArrowUpRight className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-          </Link>
+        {/* Desktop auth & CTA actions */}
+        <div className="hidden md:flex md:items-center md:gap-2.5">
+          {status === "loading" ? (
+            <div
+              className="h-9 w-28 animate-pulse rounded-lg bg-slate-100"
+              aria-label="Checking authentication status"
+            />
+          ) : isAuthenticated ? (
+            <>
+              <Link
+                href="/workspace"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-sm font-medium text-[#0b1220] transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+              >
+                <UserAvatar
+                  src={session.user.image}
+                  name={session.user.name}
+                  email={session.user.email}
+                  size="sm"
+                />
+                <span className="max-w-[130px] truncate">
+                  {session.user.name || session.user.email}
+                </span>
+              </Link>
+              <Link
+                href="/workspace"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0b1220] px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#16233b] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              >
+                <LayoutDashboard className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                Workspace
+              </Link>
+              <SignOutButton />
+            </>
+          ) : (
+            <>
+              <Link
+                href="/sign-in"
+                className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0b1220] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+              >
+                <LogIn className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                Sign In
+              </Link>
+              <Link
+                href="/#contact"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0b1220] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#16233b] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              >
+                Get Started
+                <ArrowUpRight className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile menu button */}
@@ -112,23 +152,59 @@ export default function Navbar() {
               </Link>
             ))}
           </div>
+
           <div className="mt-4 flex flex-col gap-2.5 border-t border-slate-100 pt-4">
-            <Link
-              href="/sign-in"
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#0b1220] transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-            >
-              <LogIn className="h-4 w-4 text-slate-500" aria-hidden="true" />
-              Sign In
-            </Link>
-            <Link
-              href="/#contact"
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0b1220] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#16233b] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-            >
-              Get Started
-              <ArrowUpRight className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+                  <UserAvatar
+                    src={session.user.image}
+                    name={session.user.name}
+                    email={session.user.email}
+                    size="sm"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#0b1220]">
+                      {session.user.name || "Signed-in User"}
+                    </p>
+                    <p className="truncate text-xs text-slate-500">
+                      {session.user.email}
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href="/workspace"
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0b1220] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#16233b] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                >
+                  <LayoutDashboard className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                  Open Workspace
+                </Link>
+                <SignOutButton
+                  className="w-full py-2.5"
+                  onSignOutStart={() => setMenuOpen(false)}
+                />
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/sign-in"
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#0b1220] transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                >
+                  <LogIn className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                  Sign In
+                </Link>
+                <Link
+                  href="/#contact"
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0b1220] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#16233b] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                >
+                  Get Started
+                  <ArrowUpRight className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                </Link>
+              </>
+            )}
           </div>
         </nav>
       )}

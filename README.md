@@ -1,10 +1,10 @@
-# Kavya Labs — Web Platform (Week 1 Milestone)
+# Kavya Labs — Web Platform (Week 1 & Week 2 Milestones)
 
 ## Overview
 
-This repository contains the Week 1 web application for **Kavya Labs**, a Bengaluru-based artificial intelligence startup concept developed under the ANDP Simulator (Level 01). Founded by Rohan Mehta, Kavya Labs focuses on helping organizations automate repetitive workflows, derive structured insights from operational data, and improve team efficiency through practical AI software.
+This repository contains the **Week 1** and **Week 2** web application for **Kavya Labs**, a Bengaluru-based artificial intelligence startup concept developed under the ANDP Simulator (Level 01). Founded by Rohan Mehta, Kavya Labs focuses on helping organizations automate repetitive workflows, derive structured insights from operational data, and improve team efficiency through practical AI software.
 
-The application delivers a production-ready public landing page, a validated inquiry-capture backend backed by MongoDB Atlas, and a clean authentication foundation prepared for Google OAuth in Week 2 and administrative analytics in Week 3.
+The application delivers a production-ready public landing page, a validated inquiry-capture backend backed by MongoDB Atlas, and **Google OAuth user authentication** via Auth.js v5 with MongoDB user persistence, protected routes (`/workspace`, `/api/user`), and session-aware navigation.
 
 ---
 
@@ -28,16 +28,21 @@ The codebase is organized by responsibility to maintain a clear separation betwe
 
 ```text
 src/
-├── auth.js                              # Auth.js v5 configuration (Google OAuth foundation)
+├── auth.js                              # Auth.js v5 configuration (Google OAuth + MongoDB sync)
 ├── lib/
 │   ├── mongodb.js                       # Reusable MongoDB Atlas connection manager
 │   ├── inquiries.js                     # Persistence layer for the `inquiries` collection
+│   ├── users.js                         # Persistence layer for the `users` collection
 │   ├── validation.js                    # Shared Zod validation and normalization logic
 │   ├── rateLimit.js                     # Sliding-window rate limiter for public endpoints
 │   └── siteConfig.js                    # Centralized brand, navigation, and content configuration
 ├── components/
+│   ├── AuthProvider.jsx                 # Client SessionProvider wrapper
 │   ├── BrandMark.jsx                    # Geometric SVG emblem and wordmark
-│   ├── Navbar.jsx                       # Responsive navigation bar and accessible mobile menu
+│   ├── Navbar.jsx                       # Session-aware responsive navigation bar
+│   ├── UserAvatar.jsx                   # Profile image with initials fallback
+│   ├── SignInCard.jsx                   # Google OAuth sign-in UI with error & loading states
+│   ├── SignOutButton.jsx                # Session sign-out control
 │   ├── Hero.jsx                         # Primary value proposition and workspace preview
 │   ├── Features.jsx                     # Core platform capabilities showcase
 │   ├── Solutions.jsx                    # Practical business solutions (challenge and benefit)
@@ -46,19 +51,21 @@ src/
 │   ├── ContactForm.jsx                  # Accessible lead-capture form with inline validation
 │   └── Footer.jsx                       # Navigation, solutions, placeholder contact, and legal links
 └── app/
-    ├── layout.js                        # Root typography, SEO metadata, Open Graph, and skip link
+    ├── layout.js                        # Root typography, SEO metadata, SessionProvider, skip link
     ├── globals.css                      # Design tokens and reduced-motion styles
     ├── icon.svg                         # Application favicon
     ├── robots.js                        # Dynamic crawler configuration
     ├── sitemap.js                       # Dynamic XML sitemap
     ├── page.js                          # Public landing page (Server Component)
-    ├── sign-in/page.js                  # Dedicated authentication entry route (Week 2)
+    ├── sign-in/page.js                  # Google OAuth sign-in page
+    ├── workspace/page.js                # Protected authenticated user workspace
     ├── privacy/page.js                  # Placeholder Privacy Policy
     ├── terms/page.js                    # Placeholder Terms of Service
     └── api/
         ├── auth/[...nextauth]/route.js  # Auth.js v5 route handlers
         ├── health/route.js              # Service and dependency status endpoint
-        └── inquiries/route.js           # Inquiry validation and persistence endpoint
+        ├── inquiries/route.js           # Inquiry validation and persistence endpoint
+        └── user/route.js                # Protected user profile endpoint
 ```
 
 ---
@@ -119,15 +126,17 @@ Runtime configuration is supplied exclusively through environment variables. Ref
 
 ---
 
-## Authentication Architecture (Week 2 Preparation)
+## Authentication Architecture (Week 2)
 
-Authentication is isolated from the public landing page under `src/auth.js`, `src/app/api/auth/[...nextauth]/route.js`, and `src/app/sign-in/page.js`.
+Authentication is implemented with **Auth.js v5 (`next-auth@5.0.0-beta.32`)** and **Google OAuth**, integrated with MongoDB user persistence:
 
-- Uses **Auth.js v5** with JWT session strategy and the **Google OAuth** provider.
-- The OAuth callback endpoint follows the Auth.js v5 convention: `/api/auth/callback/google`.
-- Authorized JavaScript origins and redirect URIs in Google Cloud Console correspond to the local development origin (`http://localhost:3000`) and the deployed production HTTPS domain.
-- When Google OAuth environment variables are absent, the `/sign-in` route clearly reflects the unconfigured state rather than simulating authentication.
-- The public landing page and inquiry form remain accessible without authentication.
+- **Google OAuth Flow:** Users sign in via `/sign-in`, which redirects through Google's OAuth 2.0 consent screen and returns to `/api/auth/callback/google`.
+- **Callback Endpoints:**
+  - Local development: `http://localhost:3000/api/auth/callback/google`
+  - Vercel production: `https://kavya-labs-67uvxmk22-pranjalr-patil.vercel.app/api/auth/callback/google`
+- **MongoDB User Persistence (`users` collection):** On sign-in, `upsertGoogleUser` in `src/lib/users.js` matches by `googleId` or normalized `email` and updates `lastLoginAt` and profile fields without creating duplicate user documents.
+- **Protected Routes & APIs:** `/workspace` and `GET /api/user` validate the server session via `auth()`. Unauthenticated requests are redirected to `/sign-in` (page) or receive `401 Unauthorized` (API).
+- **Session & Logout:** `SessionProvider` exposes live session state to client navigation; `signOut({ callbackUrl: "/" })` clears the Auth.js session cookie and redirects to the public landing page.
 
 ---
 
@@ -150,6 +159,6 @@ Authentication is isolated from the public landing page under `src/auth.js`, `sr
 
 ## Roadmap
 
-- **Week 1 (Completed):** Public landing page, responsive UI, validated inquiry form, MongoDB Atlas persistence layer, Auth.js v5 foundation, and deployment readiness.
-- **Week 2 (Planned):** Complete Google OAuth sign-in experience, session-aware navigation, and protected user routes.
+- **Week 1 (Completed):** Public landing page, responsive UI, validated inquiry form, MongoDB Atlas persistence layer, and deployment readiness.
+- **Week 2 (Completed):** Google OAuth sign-in via Auth.js v5, MongoDB `users` persistence, session-aware navigation, protected `/workspace` and `/api/user` routes, and sign-out flow.
 - **Week 3 (Planned):** Administrative dashboard for inquiry management, user oversight, and analytics.
