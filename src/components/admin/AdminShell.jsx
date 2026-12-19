@@ -10,6 +10,7 @@ import {
   ClipboardList,
   Settings,
   Inbox,
+  ListTodo,
   Menu,
   X,
   ArrowLeft,
@@ -25,6 +26,12 @@ const NAV_ITEMS = [
     href: "/admin",
     label: "Dashboard",
     icon: LayoutDashboard,
+    roles: ["admin", "analyst", "viewer"],
+  },
+  {
+    href: "/admin/tasks",
+    label: "Tasks",
+    icon: ListTodo,
     roles: ["admin", "analyst", "viewer"],
   },
   {

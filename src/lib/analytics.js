@@ -191,6 +191,7 @@ export async function getAnalyticsSnapshot(range = "30d") {
     admin_analytics: "Analytics & Exports",
     admin_users: "User Management",
     admin_inquiries: "Lead Inquiries",
+    taskflow: "TaskFlow Tasks",
   };
 
   const featureUsage = Array.from(featureCounts.entries())

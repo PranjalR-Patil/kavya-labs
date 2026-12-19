@@ -13,6 +13,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import UserAvatar from "@/components/UserAvatar";
 import SignOutButton from "@/components/SignOutButton";
+import TasksManager from "@/components/TasksManager";
 import { getVerifiedSessionUser } from "@/lib/adminAuth";
 import { isMongoConfigured } from "@/lib/mongodb";
 import { getUserByEmail } from "@/lib/users";
@@ -198,6 +199,10 @@ export default async function WorkspacePage() {
               </div>
             </div>
           </section>
+          {/* TaskFlow Dashboard */}
+          <div className="mt-8">
+            <TasksManager scope="mine" />
+          </div>
         </div>
       </main>
       <Footer />
