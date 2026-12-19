@@ -7,6 +7,10 @@ import { AlertCircle, Loader2, Lock } from "lucide-react";
 const ERROR_MESSAGES = {
   AccessDenied:
     "Sign-in was cancelled or access was denied. You can try again whenever you're ready.",
+  AccountDeactivated:
+    "Your account has been deactivated by an administrator. Please contact Kavya Labs support if you believe this is an error.",
+  SignUpsDisabled:
+    "New account registrations are currently paused by the administrator.",
   OAuthSignin:
     "Could not start the Google sign-in flow. Please verify the OAuth configuration and try again.",
   OAuthCallbackError:

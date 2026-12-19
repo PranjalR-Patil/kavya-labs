@@ -3,6 +3,8 @@ import { createInquiryRecord } from "@/lib/inquiries";
 import { isMongoConfigured } from "@/lib/mongodb";
 import { checkRateLimit, getClientIdentifier } from "@/lib/rateLimit";
 import { validateInquiryPayload } from "@/lib/validation";
+import { getAdminSettings } from "@/lib/settings";
+import { recordActivityEvent } from "@/lib/events";
 
 const MAX_BODY_BYTES = 16 * 1024; // 16 KB safety cap
 
@@ -111,9 +113,28 @@ export async function POST(request) {
     );
   }
 
-  // 6. Persist to MongoDB Atlas
+  // 6. Check inquiry capture setting & persist to MongoDB Atlas
   try {
+    const settings = await getAdminSettings();
+    if (!settings.inquiryCaptureEnabled) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "INQUIRIES_PAUSED",
+          message:
+            "The inquiry form is temporarily paused by an administrator. Please try again later.",
+        },
+        { status: 503 }
+      );
+    }
+
     const saved = await createInquiryRecord(validation.data);
+
+    await recordActivityEvent({
+      eventType: "inquiry_submitted",
+      feature: "inquiry_form",
+      metadata: { inquiryType: validation.data.inquiryType },
+    });
 
     return NextResponse.json(
       {

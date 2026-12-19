@@ -1,44 +1,26 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { isMongoConfigured } from "@/lib/mongodb";
-import { getUserByEmail } from "@/lib/users";
+import { getVerifiedSessionUser } from "@/lib/adminAuth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const session = await auth();
+  const result = await getVerifiedSessionUser();
 
-  if (!session?.user) {
+  if (!result.user) {
     return NextResponse.json(
       {
         ok: false,
-        message: "Authentication required.",
+        code: result.code || "UNAUTHORIZED",
+        message: result.error,
       },
-      { status: 401 }
+      { status: result.status }
     );
-  }
-
-  let dbUser = null;
-  if (isMongoConfigured() && session.user.email) {
-    try {
-      dbUser = await getUserByEmail(session.user.email);
-    } catch {
-      dbUser = null;
-    }
   }
 
   return NextResponse.json(
     {
       ok: true,
-      user: {
-        id: dbUser?.id || session.user.id || null,
-        name: dbUser?.name || session.user.name || null,
-        email: dbUser?.email || session.user.email || null,
-        image: dbUser?.image || session.user.image || null,
-        role: dbUser?.role || session.user.role || "member",
-        createdAt: dbUser?.createdAt || null,
-        lastLoginAt: dbUser?.lastLoginAt || null,
-      },
+      user: result.user,
     },
     { status: 200 }
   );

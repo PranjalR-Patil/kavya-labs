@@ -13,9 +13,11 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import UserAvatar from "@/components/UserAvatar";
 import SignOutButton from "@/components/SignOutButton";
-import { auth } from "@/auth";
+import { getVerifiedSessionUser } from "@/lib/adminAuth";
 import { isMongoConfigured } from "@/lib/mongodb";
 import { getUserByEmail } from "@/lib/users";
+import { recordActivityEvent } from "@/lib/events";
+import { ROLE_LABELS } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -41,27 +43,35 @@ function formatTimestamp(isoString) {
 }
 
 export default async function WorkspacePage() {
-  const session = await auth();
+  const verified = await getVerifiedSessionUser();
 
-  if (!session?.user) {
+  if (!verified.user) {
+    if (verified.code === "ACCOUNT_DEACTIVATED") {
+      redirect("/sign-in?error=AccountDeactivated");
+    }
     redirect("/sign-in?callbackUrl=/workspace");
   }
 
   let dbUser = null;
   let dbStatus = isMongoConfigured() ? "connected" : "not_configured";
 
-  if (isMongoConfigured() && session.user.email) {
+  if (isMongoConfigured()) {
     try {
-      dbUser = await getUserByEmail(session.user.email);
+      dbUser = await getUserByEmail(verified.user.email);
+      await recordActivityEvent({
+        eventType: "page_view",
+        feature: "workspace",
+        userId: verified.user.id,
+      });
     } catch {
       dbStatus = "unreachable";
     }
   }
 
-  const displayName = dbUser?.name || session.user.name || "Kavya Labs Member";
-  const displayEmail = dbUser?.email || session.user.email || "";
-  const displayImage = dbUser?.image || session.user.image || null;
-  const displayRole = dbUser?.role || session.user.role || "member";
+  const displayName = dbUser?.name || verified.user.name || "Kavya Labs Member";
+  const displayEmail = dbUser?.email || verified.user.email || "";
+  const displayImage = dbUser?.image || verified.user.image || null;
+  const displayRole = verified.user.role || "viewer";
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -111,8 +121,8 @@ export default async function WorkspacePage() {
 
               <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs">
                 <p className="font-medium text-slate-500">Workspace Role</p>
-                <p className="mt-0.5 font-semibold capitalize text-[#0b1220]">
-                  {displayRole}
+                <p className="mt-0.5 font-semibold text-[#0b1220]">
+                  {ROLE_LABELS[displayRole] || displayRole}
                 </p>
               </div>
             </div>
@@ -175,8 +185,16 @@ export default async function WorkspacePage() {
                   Protected Workspace Active
                 </h2>
                 <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                  This route and the <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">/api/user</code> endpoint are protected on the server. Unauthenticated visitors are redirected to <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">/sign-in</code>. Admin analytics and user management views are scheduled for Week 3.
+                  This route and the <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">/api/user</code> endpoint are protected on the server. Unauthenticated visitors are redirected to <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs">/sign-in</code>.
                 </p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <Link
+                    href="/admin"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#0b1220] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#16233b]"
+                  >
+                    Open Admin Dashboard
+                  </Link>
+                </div>
               </div>
             </div>
           </section>

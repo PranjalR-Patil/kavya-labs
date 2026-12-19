@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Menu, X, ArrowUpRight, LogIn, LayoutDashboard } from "lucide-react";
+import { Menu, X, ArrowUpRight, LogIn, LayoutDashboard, Shield } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
 import UserAvatar from "@/components/UserAvatar";
 import SignOutButton from "@/components/SignOutButton";
@@ -94,6 +94,13 @@ export default function Navbar() {
                 <LayoutDashboard className="h-4 w-4 text-emerald-400" aria-hidden="true" />
                 Workspace
               </Link>
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-[#0b1220] transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+              >
+                <Shield className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                Admin
+              </Link>
               <SignOutButton />
             </>
           ) : (
@@ -179,6 +186,14 @@ export default function Navbar() {
                 >
                   <LayoutDashboard className="h-4 w-4 text-emerald-400" aria-hidden="true" />
                   Open Workspace
+                </Link>
+                <Link
+                  href="/admin"
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#0b1220] transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                >
+                  <Shield className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                  Admin Console
                 </Link>
                 <SignOutButton
                   className="w-full py-2.5"
