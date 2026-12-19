@@ -78,8 +78,9 @@ src/
 - **Illustrative Pricing & Scenarios:** Three access tiers presented in INR (`Starter`, `Growth`, and `Enterprise`) without billing or payment processing, and sample scenario cards explicitly marked as illustrative content.
 - **Legal & SEO Foundations:** Semantic HTML structure, Open Graph metadata, Twitter card metadata, dynamic `robots.txt` and `sitemap.xml`, accessible focus indicators, and placeholder Privacy Policy and Terms of Service routes.
 
-### Lead Capture & API Layer
+### Backend & API Layer
 - **`POST /api/inquiries`** validates and normalizes incoming submissions using a shared Zod schema before persisting records to MongoDB Atlas.
+- **`GET /api/user`** validates the server-side Auth.js v5 session via `auth()` and returns the authenticated user's profile from MongoDB (`401 Unauthorized` when unauthenticated).
 - **Resilience & Abuse Controls:** Includes a 16 KB payload limit, content-type verification, a hidden honeypot field, sliding-window rate limiting (5 requests per 10 minutes per IP within each runtime instance), duplicate-submission prevention on the client, and structured error responses (`400`, `413`, `415`, `429`, `500`, `503`) that do not expose secrets or stack traces.
 - **`GET /api/health`** reports application availability along with non-sensitive configuration status for MongoDB Atlas and Google OAuth.
 
@@ -108,6 +109,28 @@ Recommended indexes maintained on insertion where database privileges permit:
 - `{ createdAt: -1 }`
 - `{ email: 1, createdAt: -1 }`
 - `{ status: 1, createdAt: -1 }`
+
+Authenticated users are persisted in the `users` collection within the same `kavya_labs` database and upserted by `googleId` or normalized `email` on sign-in:
+
+```json
+{
+  "_id": "ObjectId",
+  "googleId": "string",
+  "email": "string (lowercased, unique)",
+  "name": "string",
+  "image": "string | null",
+  "provider": "google",
+  "role": "member",
+  "createdAt": "ISODate",
+  "updatedAt": "ISODate",
+  "lastLoginAt": "ISODate"
+}
+```
+
+Indexes maintained on `users`:
+- `{ email: 1 }` (unique)
+- `{ googleId: 1 }` (unique, sparse)
+- `{ lastLoginAt: -1 }`
 
 ---
 
@@ -145,7 +168,7 @@ Authentication is implemented with **Auth.js v5 (`next-auth@5.0.0-beta.32`)** an
 - **Hosting Model:** The frontend and Node.js Route Handlers deploy together as a unified Next.js application on Vercel, eliminating the need for a separate Express server.
 - **Connection Reuse:** `src/lib/mongodb.js` caches the `MongoClient` promise across requests and development hot reloads to minimize connection overhead in serverless environments.
 - **Rate Limiting Consideration:** The built-in rate limiter operates in memory per warm serverless instance. For strict globally synchronized throttling at high scale, it may be extended with Redis (e.g., Upstash) or edge-level firewall rules.
-- **Scope Disclaimer:** Pricing tiers, dashboard visuals, sample scenario quotes, and Bengaluru contact details are illustrative placeholders created for evaluation purposes. No payment gateway, subscription checkout, or live user dashboard is included in Week 1.
+- **Scope Disclaimer:** Pricing tiers, dashboard visuals, sample scenario quotes, and Bengaluru contact details are illustrative placeholders created for evaluation purposes. No payment gateway, subscription checkout, or administrative analytics dashboard is included in Weeks 1–2.
 
 ---
 
