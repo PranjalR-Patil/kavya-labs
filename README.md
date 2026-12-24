@@ -32,7 +32,9 @@ The codebase is organized by responsibility to maintain a clear separation betwe
 
 ```text
 src/
-├── auth.js                              # Auth.js v5 configuration (Google OAuth + MongoDB sync)
+├── auth.config.js                       # Edge-safe Auth.js v5 config (httpOnly JWT cookies + route guard)
+├── auth.js                              # Auth.js v5 configuration (Credentials + Google OAuth + MongoDB)
+├── middleware.js                        # Edge middleware protecting /dashboard, /workspace, and /admin/*
 ├── lib/
 │   ├── mongodb.js                       # Reusable MongoDB Atlas connection manager
 │   ├── roles.js                         # Centralized RBAC roles, statuses, and audit action constants

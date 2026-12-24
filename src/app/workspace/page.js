@@ -8,12 +8,13 @@ import {
   ArrowLeft,
   CheckCircle2,
   UserCheck,
+  LogOut,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import UserAvatar from "@/components/UserAvatar";
-import SignOutButton from "@/components/SignOutButton";
 import TasksManager from "@/components/TasksManager";
+import { signOut } from "@/auth";
 import { getVerifiedSessionUser } from "@/lib/adminAuth";
 import { isMongoConfigured } from "@/lib/mongodb";
 import { getUserByEmail } from "@/lib/users";
@@ -87,7 +88,20 @@ export default async function WorkspacePage() {
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Back to landing page
             </Link>
-            <SignOutButton />
+            <form
+              action={async () => {
+                "use server";
+                await signOut({ redirectTo: "/" });
+              }}
+            >
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-[#0b1220] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                Log Out
+              </button>
+            </form>
           </div>
 
           {/* Authenticated user profile card */}
