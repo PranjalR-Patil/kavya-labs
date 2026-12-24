@@ -6,7 +6,7 @@ This repository contains the **Week 1**, **Week 2**, and **Week 3** web applicat
 
 The application delivers:
 - **Week 1:** Production-ready public landing page and validated inquiry-capture backend backed by MongoDB Atlas.
-- **Week 2:** Google OAuth user authentication via Auth.js v5 with MongoDB user persistence and protected `/workspace` & `/api/user` routes.
+- **Week 2:** User authentication via Auth.js v5 supporting **Email/Password (`bcryptjs` hashing + `Credentials` provider)** and **Google OAuth**, with `/signup`, `/login`, `/sign-in`, MongoDB user persistence, and protected `/dashboard`, `/workspace`, & `/api/user` routes.
 - **Week 3:** Role-based **Admin Console** (`/admin`) featuring User Management (`/admin/users`), Lead Inquiries (`/admin/inquiries`), Analytics & CSV Reports (`/admin/analytics` via Recharts), Audit Logs (`/admin/audit-logs`), Administrative Settings (`/admin/settings`), and **TaskFlow** persistent task management (`/workspace` and `/admin/tasks`, backed by `kavya_labs.tasks` and `/api/tasks`).
 
 ---
@@ -21,7 +21,7 @@ The application delivers:
 | Database | MongoDB Atlas via the native `mongodb` driver |
 | Validation | Zod (shared client and server schema) |
 | Charts | Recharts (`recharts`) |
-| Authentication | Auth.js v5 (`next-auth@5.0.0-beta.32`, Google OAuth provider) |
+| Authentication | Auth.js v5 (`next-auth@5.0.0-beta.32`, Credentials + Google OAuth) & `bcryptjs` |
 | Deployment Target | Vercel |
 
 ---
@@ -61,6 +61,8 @@ src/
 │   ├── Navbar.jsx                       # Session-aware responsive navigation bar
 │   ├── UserAvatar.jsx                   # Profile image with initials fallback
 │   ├── SignInCard.jsx                   # Google OAuth sign-in UI with error & loading states
+│   ├── LoginForm.jsx                    # Email/password + Google OAuth login form
+│   ├── SignupForm.jsx                   # Email/password + Google OAuth registration form
 │   ├── SignOutButton.jsx                # Session sign-out control
 │   ├── Hero.jsx                         # Primary value proposition and workspace preview
 │   ├── Features.jsx                     # Core platform capabilities showcase
@@ -77,7 +79,10 @@ src/
     ├── robots.js                        # Dynamic crawler configuration
     ├── sitemap.js                       # Dynamic XML sitemap
     ├── page.js                          # Public landing page (Server Component)
-    ├── sign-in/page.js                  # Google OAuth sign-in page
+    ├── login/page.js                    # Email/password & Google OAuth login page
+    ├── signup/page.js                   # Email/password & Google OAuth signup page
+    ├── sign-in/page.js                  # Sign-in alias route
+    ├── dashboard/page.js                # Server-protected user dashboard (auth() + SignOut + TaskFlow)
     ├── workspace/page.js                # Protected authenticated user workspace
     ├── admin/
     │   ├── layout.js                    # Server-protected Admin Console layout
@@ -92,6 +97,7 @@ src/
     ├── terms/page.js                    # Placeholder Terms of Service
     └── api/
         ├── auth/[...nextauth]/route.js  # Auth.js v5 route handlers
+        ├── auth/signup/route.js         # Credential registration API (bcrypt password hashing)
         ├── health/route.js              # Service and dependency status endpoint
         ├── inquiries/route.js           # Public inquiry validation and persistence endpoint
         ├── tasks/route.js               # TaskFlow list & create API
@@ -198,15 +204,17 @@ Runtime configuration is supplied exclusively through environment variables. Ref
 
 ## Authentication Architecture (Week 2)
 
-Authentication is implemented with **Auth.js v5 (`next-auth@5.0.0-beta.32`)** and **Google OAuth**, integrated with MongoDB user persistence:
+Authentication is implemented with **Auth.js v5 (`next-auth@5.0.0-beta.32`)** supporting both **Email/Password (`Credentials` + `bcryptjs`)** and **Google OAuth**, integrated with MongoDB user persistence:
 
-- **Google OAuth Flow:** Users sign in via `/sign-in`, which redirects through Google's OAuth 2.0 consent screen and returns to `/api/auth/callback/google`.
+- **Email & Password Registration (`/signup`, `POST /api/auth/signup`):** Validates name, email, and password (minimum 8 characters), hashes passwords with `bcryptjs` (`bcrypt.hash` with cost factor 12 — plaintext passwords are never stored or returned), and persists the user in `kavya_labs.users`.
+- **Credential Login (`/login`):** Verifies the email and password against the stored `passwordHash` using `bcrypt.compare()` in the Auth.js `Credentials` provider and establishes an `httpOnly` JWT session.
+- **Google OAuth Flow:** Users can also sign in via Google OAuth, which redirects through Google's OAuth 2.0 consent screen and returns to `/api/auth/callback/google`.
 - **Callback Endpoints:**
   - Local development: `http://localhost:3000/api/auth/callback/google`
   - Vercel production: `https://kavya-labs-67uvxmk22-pranjalr-patil.vercel.app/api/auth/callback/google`
-- **MongoDB User Persistence (`users` collection):** On sign-in, `upsertGoogleUser` in `src/lib/users.js` matches by `googleId` or normalized `email` and updates `lastLoginAt` and profile fields without creating duplicate user documents. Deactivated accounts are blocked from signing in.
-- **Protected Routes & APIs:** `/workspace`, `/admin/*`, `GET /api/user`, and `/api/admin/*` validate the server session via `auth()` and verify live account status/role in MongoDB.
-- **Session & Logout:** `SessionProvider` exposes live session state to client navigation; `signOut({ callbackUrl: "/" })` clears the Auth.js session cookie and redirects to the public landing page.
+- **MongoDB User Persistence (`users` collection):** `upsertGoogleUser` and `registerCredentialUser` in `src/lib/users.js` prevent duplicate emails and block deactivated accounts from signing in.
+- **Protected Routes & APIs:** `/dashboard`, `/workspace`, `/admin/*`, `GET /api/user`, `/api/tasks/*`, and `/api/admin/*` validate the server session via `auth()` and redirect unauthenticated users to `/login` before rendering content.
+- **Session & Logout:** `SessionProvider` exposes live session state to client navigation; `SignOutButton` calls `signOut({ callbackUrl: "/" })` to clear the Auth.js session cookie and redirect to the public landing page.
 
 ---
 

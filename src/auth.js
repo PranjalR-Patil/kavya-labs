@@ -1,17 +1,20 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
+import Credentials from "next-auth/providers/credentials";
+import bcrypt from "bcryptjs";
 import { isMongoConfigured } from "@/lib/mongodb";
-import { upsertGoogleUser } from "@/lib/users";
+import {
+  findUserWithPasswordByEmail,
+  recordCredentialLogin,
+  upsertGoogleUser,
+} from "@/lib/users";
 import { recordActivityEvent } from "@/lib/events";
 import { isBootstrapAdminEmail, normalizeRole } from "@/lib/roles";
 
 /**
- * Auth.js v5 (NextAuth) configuration for Google OAuth.
- *
- * Environment variables required for live Google sign-in:
- * - AUTH_SECRET
- * - AUTH_GOOGLE_ID
- * - AUTH_GOOGLE_SECRET
+ * Auth.js v5 (NextAuth) configuration supporting:
+ * 1. Email + Password (Credentials provider with bcryptjs hash verification)
+ * 2. Google OAuth (when AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET are configured)
  */
 export function isGoogleAuthConfigured() {
   return Boolean(
@@ -21,7 +24,64 @@ export function isGoogleAuthConfigured() {
   );
 }
 
-const providers = [];
+const providers = [
+  Credentials({
+    id: "credentials",
+    name: "Email and Password",
+    credentials: {
+      email: { label: "Email", type: "email" },
+      password: { label: "Password", type: "password" },
+    },
+    async authorize(credentials) {
+      const rawEmail = credentials?.email;
+      const rawPassword = credentials?.password;
+
+      if (
+        typeof rawEmail !== "string" ||
+        typeof rawPassword !== "string" ||
+        !rawEmail.trim() ||
+        !rawPassword
+      ) {
+        return null;
+      }
+
+      if (!isMongoConfigured()) {
+        throw new Error("DatabaseNotConfigured");
+      }
+
+      const user = await findUserWithPasswordByEmail(rawEmail);
+      if (!user || !user.passwordHash) {
+        return null;
+      }
+
+      if (user.status === "deactivated") {
+        throw new Error("AccountDeactivated");
+      }
+
+      const isValid = await bcrypt.compare(rawPassword, user.passwordHash);
+      if (!isValid) {
+        return null;
+      }
+
+      await recordCredentialLogin(user.id);
+      await recordActivityEvent({
+        eventType: "sign_in",
+        feature: "auth",
+        userId: user.id,
+      });
+
+      return {
+        id: user.id,
+        dbId: user.id,
+        name: user.name,
+        email: user.email,
+        image: user.image,
+        role: user.role,
+        status: user.status,
+      };
+    },
+  }),
+];
 
 if (process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET) {
   providers.push(
@@ -42,8 +102,8 @@ if (process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET) {
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers,
   pages: {
-    signIn: "/sign-in",
-    error: "/sign-in",
+    signIn: "/login",
+    error: "/login",
   },
   session: {
     strategy: "jwt",
@@ -51,6 +111,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   callbacks: {
     async signIn({ user, account, profile }) {
+      if (account?.provider === "credentials") {
+        return Boolean(user?.email);
+      }
+
       if (account?.provider !== "google") {
         return false;
       }
@@ -70,7 +134,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           });
 
           if (savedUser?.blocked) {
-            return `/sign-in?error=${savedUser.reason || "AccessDenied"}`;
+            return `/login?error=${savedUser.reason || "AccessDenied"}`;
           }
 
           if (savedUser) {
@@ -89,7 +153,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             name: error?.name || "Error",
             code: error?.code || "UNKNOWN",
           });
-          return "/sign-in?error=DatabaseError";
+          return "/login?error=DatabaseError";
         }
       } else {
         user.role = isBootstrapAdminEmail(email) ? "admin" : "viewer";
@@ -101,6 +165,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     async jwt({ token, user, account }) {
       if (user) {
         if (user.dbId) token.dbId = user.dbId;
+        if (user.id && !token.dbId) token.dbId = user.id;
         if (user.role) token.role = normalizeRole(user.role);
         if (user.name) token.name = user.name;
         if (user.email) token.email = user.email;

@@ -4,18 +4,17 @@ import { ArrowLeft } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BrandMark from "@/components/BrandMark";
-import SignInCard from "@/components/SignInCard";
+import LoginForm from "@/components/LoginForm";
 import { auth, isGoogleAuthConfigured } from "@/auth";
 
 export const metadata = {
   title: "Sign In",
-  description:
-    "Sign in to your Kavya Labs workspace using Google OAuth.",
+  description: "Sign in to your Kavya Labs account.",
 };
 
 function sanitizeCallbackUrl(rawUrl) {
   if (typeof rawUrl !== "string" || !rawUrl.startsWith("/") || rawUrl.startsWith("//")) {
-    return "/workspace";
+    return "/dashboard";
   }
   return rawUrl;
 }
@@ -46,25 +45,20 @@ export default async function SignInPage({ searchParams }) {
               Sign in to Kavya Labs
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Use your Google account to access your protected Kavya Labs
-              workspace.
+              Use your email and password or Google account to access your dashboard.
             </p>
           </div>
 
-          <SignInCard
+          <LoginForm
             googleConfigured={googleConfigured}
             errorCode={errorCode}
             callbackUrl={callbackUrl}
           />
 
-          <div className="mt-7 border-t border-slate-100 pt-5 text-center">
-            <p className="text-xs text-slate-500">
-              The public landing page and inquiry form remain accessible without
-              signing in.
-            </p>
+          <div className="mt-6 border-t border-slate-100 pt-5 text-center">
             <Link
               href="/"
-              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Return to landing page

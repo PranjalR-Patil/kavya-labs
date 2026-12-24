@@ -12,6 +12,18 @@ export default function sitemap() {
       priority: 1,
     },
     {
+      url: `${baseUrl}/login`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
+    {
+      url: `${baseUrl}/signup`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
+    {
       url: `${baseUrl}/sign-in`,
       lastModified,
       changeFrequency: "monthly",

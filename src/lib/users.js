@@ -329,3 +329,86 @@ export async function updateAdminUser(id, { name, role, status }) {
 
   return serializeUser(updated);
 }
+
+/**
+ * Registers a new user with an email and bcrypt-hashed password in `kavya_labs.users`.
+ * Never stores plaintext passwords and never returns `passwordHash`.
+ */
+export async function registerCredentialUser({ name, email, passwordHash }) {
+  const db = await getDatabase();
+  const collection = db.collection(USERS_COLLECTION);
+  await ensureUserIndexes(collection);
+
+  const normalizedEmail = email.trim().toLowerCase();
+  const existing = await collection.findOne({ email: normalizedEmail });
+  if (existing) {
+    const err = new Error("An account with this email address already exists.");
+    err.code = "DUPLICATE_EMAIL";
+    throw err;
+  }
+
+  const isBootstrapAdmin = isBootstrapAdminEmail(normalizedEmail);
+  const settings = await getAdminSettings();
+  const initialRole = isBootstrapAdmin
+    ? "admin"
+    : settings.defaultNewUserRole === "analyst"
+    ? "analyst"
+    : "viewer";
+
+  const now = new Date();
+  const doc = {
+    googleId: null,
+    email: normalizedEmail,
+    name: name.trim().replace(/\s+/g, " "),
+    image: null,
+    provider: "credentials",
+    passwordHash,
+    role: initialRole,
+    status: "active",
+    createdBy: "signup",
+    createdAt: now,
+    updatedAt: now,
+    lastLoginAt: null,
+  };
+
+  const result = await collection.insertOne(doc);
+  return serializeUser({ ...doc, _id: result.insertedId });
+}
+
+/**
+ * Internal-only lookup for server-side credential verification.
+ * Never expose the returned `passwordHash` to clients.
+ */
+export async function findUserWithPasswordByEmail(email) {
+  if (!isMongoConfigured() || !email) {
+    return null;
+  }
+
+  const db = await getDatabase();
+  const doc = await db
+    .collection(USERS_COLLECTION)
+    .findOne({ email: email.trim().toLowerCase() });
+
+  if (!doc) return null;
+
+  return {
+    ...serializeUser(doc),
+    passwordHash: doc.passwordHash || null,
+  };
+}
+
+/**
+ * Updates `lastLoginAt` after a successful credential sign-in.
+ */
+export async function recordCredentialLogin(id) {
+  if (!isMongoConfigured() || !id || !ObjectId.isValid(id)) {
+    return null;
+  }
+  const db = await getDatabase();
+  const now = new Date();
+  await db.collection(USERS_COLLECTION).updateOne(
+    { _id: new ObjectId(id) },
+    { $set: { lastLoginAt: now, updatedAt: now } }
+  );
+  return now.toISOString();
+}

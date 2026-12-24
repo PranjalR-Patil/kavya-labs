@@ -74,7 +74,7 @@ export default function Navbar() {
           ) : isAuthenticated ? (
             <>
               <Link
-                href="/workspace"
+                href="/dashboard"
                 className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-sm font-medium text-[#0b1220] transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
               >
                 <UserAvatar
@@ -88,11 +88,11 @@ export default function Navbar() {
                 </span>
               </Link>
               <Link
-                href="/workspace"
+                href="/dashboard"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#0b1220] px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#16233b] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
               >
                 <LayoutDashboard className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-                Workspace
+                Dashboard
               </Link>
               <Link
                 href="/admin"
@@ -106,11 +106,17 @@ export default function Navbar() {
           ) : (
             <>
               <Link
-                href="/sign-in"
+                href="/login"
                 className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0b1220] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
               >
                 <LogIn className="h-4 w-4 text-slate-500" aria-hidden="true" />
-                Sign In
+                Log In
+              </Link>
+              <Link
+                href="/signup"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-[#0b1220] transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+              >
+                Sign Up
               </Link>
               <Link
                 href="/#contact"
@@ -180,12 +186,12 @@ export default function Navbar() {
                   </div>
                 </div>
                 <Link
-                  href="/workspace"
+                  href="/dashboard"
                   onClick={() => setMenuOpen(false)}
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0b1220] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#16233b] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                 >
                   <LayoutDashboard className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-                  Open Workspace
+                  Dashboard
                 </Link>
                 <Link
                   href="/admin"
@@ -203,12 +209,19 @@ export default function Navbar() {
             ) : (
               <>
                 <Link
-                  href="/sign-in"
+                  href="/login"
                   onClick={() => setMenuOpen(false)}
                   className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#0b1220] transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                 >
                   <LogIn className="h-4 w-4 text-slate-500" aria-hidden="true" />
-                  Sign In
+                  Log In
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-[#0b1220] transition-colors hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                >
+                  Sign Up
                 </Link>
                 <Link
                   href="/#contact"
